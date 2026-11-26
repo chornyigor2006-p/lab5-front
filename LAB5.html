@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторна робота - Варіант 1</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            display: flex;
+            gap: 50px;
+            margin-bottom: 40px;
+        }
+        .form-section {
+            width: 300px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input.error {
+            border: 2px solid red;
+            background-color: #ffe6e6;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            cursor: pointer;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* Стилі для таблиці (Завдання 2) */
+        table {
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        td {
+            border: 1px solid black;
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .controls {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Завдання 1: Форма</h2>
+    <div class="container">
+        <div class="form-section">
+            <h3 style="text-align: center;">Форма для заповнення</h3>
+            <form id="dataForm">
+                <input type="text" id="pib" placeholder="ПІБ (напр. Чорний І.О.)">
+                <input type="text" id="group" placeholder="Група (напр. І0-44)">
+                <input type="text" id="variant" placeholder="Варіант (напр. 1)">
+                <input type="text" id="phone" placeholder="Телефон (напр. (096)-967-75-06)">
+                <input type="text" id="email" placeholder="Пошта (напр. viva_la_france@gmail.com)">
+                <button type="button" onclick="validateForm()">Підтвердити</button>
+            </form>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Завдання 2: Таблиця (Варіант 1)</h2>
+    <div class="controls">
+        <label for="colorPicker">Оберіть колір для Click/dblClick: </label>
+        <input type="color" id="colorPicker" value="#00a8ff" style="width: 50px; height: 30px; padding: 0;">
+    </div>
+    
+    <div id="tableContainer"></div>
+
+    <script>
+        const regexPatterns = {
+            pib: /^[А-ЯІЇЄҐа-яіїєґA-Za-z']+\s+[А-ЯІЇЄҐа-яіїєґA-Za-z]\.[А-ЯІЇЄҐа-яіїєґA-Za-z]\.$/,
+            group: /^[А-ЯІЇЄҐа-яіїєґA-Za-z]{2}-\d{2}$/,
+            variant: /^\d{1,2}$/,
+            phone: /^\(\d{3}\)-\d{3}-\d{2}-\d{2}$/,
+            email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        };
+
+        function validateForm() {
+            let isValid = true;
+            const data = {};
+
+            const fields = ['pib', 'group', 'variant', 'phone', 'email'];
+            
+            fields.forEach(field => {
+                const input = document.getElementById(field);
+                const value = input.value.trim();
+                
+                if (regexPatterns[field].test(value)) {
+                    input.classList.remove('error');
+                    data[field] = value;
+                } else {
+                    input.classList.add('error');
+                    isValid = false;
+                }
+            });
+
+            if (isValid) {
+                const newWindow = window.open('', '_blank', 'width=400,height=400');
+                newWindow.document.write(`
+                    <h3>Введені дані</h3>
+                    <p><b>ПІБ:</b> ${data.pib}</p>
+                    <p><b>Група:</b> ${data.group}</p>
+                    <p><b>Варіант:</b> ${data.variant}</p>
+                    <p><b>Телефон:</b> ${data.phone}</p>
+                    <p><b>Пошта:</b> ${data.email}</p>
+                `);
+            }
+        }
+        const tableContainer = document.getElementById('tableContainer');
+        const colorPicker = document.getElementById('colorPicker');
+        const myVariant = 1; 
+
+        let tableHTML = '<table>';
+        let counter = 1;
+        for (let i = 0; i < 6; i++) {
+            tableHTML += '<tr>';
+            for (let j = 0; j < 6; j++) {
+                tableHTML += `<td id="cell-${counter}">${counter}</td>`;
+                counter++;
+            }
+            tableHTML += '</tr>';
+        }
+        tableHTML += '</table>';
+        tableContainer.innerHTML = tableHTML;
+
+        const targetCell = document.getElementById(`cell-${myVariant}`);
+
+        function getRandomColor() {
+            return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+        }
+
+        targetCell.addEventListener('mouseover', function() {
+            this.style.backgroundColor = getRandomColor();
+        });
+
+        targetCell.addEventListener('click', function() {
+            this.style.backgroundColor = colorPicker.value;
+        });
+        targetCell.addEventListener('dblclick', function() {
+            const selectedColor = colorPicker.value;
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`cell-${i}`).style.backgroundColor = selectedColor;
+            }
+        });
+
+    </script>
+</body>
+</html>
